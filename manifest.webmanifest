@@ -1,0 +1,23 @@
+{
+  "name": "DIGITALIA · Wiki formativa de Digitalización aplicada",
+  "short_name": "DIGITALIA",
+  "description": "Wiki, práctica, simulacros con IA evaluadora y planificador de estudio de Digitalización aplicada (UAX05).",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F4FB",
+  "theme_color": "#0F1D4B",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Simulacro", "url": "./index.html#simulacro" },
+    { "name": "Planificador", "url": "./index.html#plan" },
+    { "name": "Wiki", "url": "./index.html#wiki" }
+  ]
+}

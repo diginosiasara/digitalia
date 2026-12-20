@@ -1,0 +1,7 @@
+{
+  "appId": "com.digitalia.wiki",
+  "appName": "DIGITALIA",
+  "webDir": "www",
+  "backgroundColor": "#F6F4FB",
+  "server": { "androidScheme": "https" }
+}
