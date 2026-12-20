@@ -123,7 +123,7 @@ for el in els:
             elif tx or imgs(el):
                 h = inline(el)
                 if tx and el.runs and all(r.bold for r in el.runs if r.text.strip()) and len(tx) < 90 and tx.endswith(':'):
-                    sec['html'] += '<h4 class="h4">%s</h4>' % h.replace('<b>', '').replace('</b>', '')
+                    sec['html'] += '<h4 class="h4">%s</h4>' % h.replace('<b>', '').replace('</b>', '').rstrip(':').strip()
                 elif tx: sec['html'] += '<p>%s</p>' % h
                 sec['html'] += ''.join(imgs(el))
         elif state == 'chu':
@@ -173,24 +173,40 @@ for u in ufs:
     if not u['secciones'][0]['html']:
         u['secciones'][0]['html'] = '<aside class="box frase"><b>EN UNA FRASE</b><p>%s</p></aside>' % E(u['sub'])
 
-# ---------- utilidades de localización ----------
-STOP = set('para como esta este esto estas estos pero porque cuando entre sobre desde hasta donde tiene tienen puede pueden segun cada todo toda todos todas otro otra mas menos muy tambien solo sin con por los las del una uno unos unas que son ser'.split())
-def toks(s): return [w for w in re.findall(r'[a-z0-9]{4,}', norm(re.sub('<[^>]+>', ' ', s))) if w not in STOP]
-sec_tok = {}
-df = {}
+# ---------- utilidades de localización (unigramas raros + bigramas + trigramas + título) ----------
+STOP = set('de la el los las un una y o en que es son se por con para del al a su sus como mas no si lo'.split())
+def words(s): return re.findall(r'[a-z0-9]+', norm(re.sub('<[^>]+>', ' ', s)))
+def grams(w, n): return {' '.join(w[i:i + n]) for i in range(len(w) - n + 1)}
+def sig(w): return {x for x in w if len(x) > 3 and x not in STOP}
+SEC, df = {}, {}
 for u in ufs:
-    for i, s in enumerate(u['secciones']):
-        w = set(toks(s['title'] + ' ' + s['html'])); sec_tok[(u['uf'], i)] = w
-        for x in w: df[x] = df.get(x, 0) + 1
-def best(uf, text, minsec=1):
-    q = set(toks(text)); u = next(x for x in ufs if x['uf'] == uf)
-    sc = [(sum(1 / df[w] for w in q & sec_tok[(uf, i)]), i) for i in range(minsec, len(u['secciones']))]
-    return max(sc)[1] if sc else 1
+    for i, s_ in enumerate(u['secciones']):
+        w = words(s_['title'] + ' ' + s_['html'])
+        SEC[(u['uf'], i)] = (set(w), grams(w, 2), grams(w, 3), sig(words(s_['title'])), norm(re.sub('<[^>]+>', ' ', s_['html'])))
+        for x in set(w): df[x] = df.get(x, 0) + 1
+def score_sec(key, text, phrase=None):
+    s1, sb, st, ti, plain = SEC[key]
+    w = words(text); u1 = sig(w)
+    sc = sum(1 / df[x] ** 2 for x in u1 & s1 if x in df) + 3 * len({g for g in grams(w, 2) & sb if not all(p in STOP for p in g.split())}) + 6 * len(grams(w, 3) & st) + 4 * len(u1 & ti)
+    if phrase:
+        sc += min(5, len(re.findall(re.escape(norm(phrase)), plain))) * 6
+    return sc
+def best(uf, text, minsec=1, expl='', phrase=None):
+    u = next(x for x in ufs if x['uf'] == uf)
+    sc = [(score_sec((uf, i), text + ' ' + expl, phrase), i) for i in range(minsec, len(u['secciones']))]
+    m = max(sc)
+    return m[1] if m[0] > 0 else 1
+def best_any(text, phrase):
+    sc = [(score_sec(k, text, phrase), k) for k in SEC if k[1] >= 1]
+    m = max(sc)
+    return m[1] if m[0] > 0 else ('UF1', 1)
 def donde(uf, i):
     u = next(x for x in ufs if x['uf'] == uf)
     return '%s · %s\nGuía visual de estudio · %s' % (uf, u['secciones'][i]['title'], u['short'])
 
 # ---------- ejercicios ----------
+FIX = {14: 4, 2: 4, 12: 3, 37: 3, 41: 3, 42: 2, 43: 2, 44: 4, 45: 1, 46: 1, 47: 3, 48: 3, 49: 1, 50: 2, 51: 3, 52: 2}  # revisión manual de la ficha de referencia (nº de ejercicio -> ficha)
+
 ex, n = [], 0
 def pistas_test(uf, i, why, u):
     t = u['secciones'][i]['title']
@@ -202,8 +218,8 @@ for k in range(1, 9):
     for q in minis[k]:
         letter, why = sols[k][q['n']]
         n += 1
-        i = best(uf, q['enun'] + ' ' + ' '.join(o[1] for o in q['op']) + ' ' + why)
         txt = dict(q['op'])[letter]
+        i = FIX.get(n, best(uf, q['enun'] + ' ' + txt, expl=why))
         ex.append({'n': n, 'tipo': 'test', 'uf': uf, 'nivel': 'sencilla', 'est': 1, 'enun': q['enun'], 'op': q['op'],
                    'pistas': pistas_test(uf, i, why, u), 'resp': '%s) %s' % (letter, txt), 'corr': [letter], 'expl': why,
                    'notas': '', 'donde': donde(uf, i)})
@@ -211,7 +227,7 @@ for r in desa:
     uf = r[0]; k = int(uf[2]); u = ufs[k - 1]
     pts = [p.strip() for p in re.split(r';|\.\s(?=[A-ZÁÉÍÓÚ¿])', r[2]) if p.strip()]
     n += 1
-    i = best(uf, r[1] + ' ' + r[2])
+    i = FIX.get(n, best(uf, r[1] + ' ' + r[2]))
     ex.append({'n': n, 'tipo': 'desarrollo', 'uf': uf, 'nivel': 'media', 'est': 2, 'enun': r[1], 'op': [],
                'pistas': ['Estructura recomendada: definición → características o clasificación → ejemplo → conclusión.',
                           'Tu respuesta debe cubrir %d bloques; empieza por: %s.' % (len(pts), '; '.join(' '.join(p.split()[:3]) + '…' for p in pts[:4])),
@@ -227,33 +243,24 @@ for u in ufs:
         si, rw = rows
         if not 3 <= len(rw) <= 14 or len(rw[0]) < 2: continue
         pr = [[a.replace('\n', ' '), b.replace('\n', ' ')] for a, b, *_ in rw[1:] if a and b and len(a) <= 60 and len(b) <= 150]
-        if len(pr) < 3: continue
+        if len(pr) < 3 or rw[0][1].startswith(('IT ·', 'Alojamiento', 'Machine learning', 'Efectos negativos')): continue
         pr = pr[:6]; rid += 1
         h0 = rw[0][0] or 'Concepto'
         rel.append({'id': rid, 'uf': u['uf'], 'tk': '%s · Tema %d' % (u['uf'], si), 'titulo': '%s → %s' % (h0, rw[0][1]),
                     'pares': pr, 'donde': '%s · %s' % (u['uf'], u['secciones'][si]['title'])})
 
 # ---------- glosario ----------
+GL = {'Chatbot': ('UF8', 1), 'Cobot': ('UF3', 2), 'Dashboard': ('UF6', 1), 'Edge computing': ('UF4', 3), 'Fog computing': ('UF4', 3), 'Mist computing': ('UF4', 3), 'Realidad aumentada': ('UF8', 2), 'Realidad virtual': ('UF8', 2), 'Wearable': ('UF8', 2), 'Gemelo digital': ('UF3', 2), 'Domótica': ('UF3', 4), 'Ciberseguridad': ('UF5', 4), 'Phishing': ('UF5', 3), 'Machine learning': ('UF7', 3), 'Deep learning': ('UF7', 3), 'Biometría': ('UF8', 2), 'THD': ('UF2', 1), 'IoP': ('UF2', 1), 'KPI': ('UF3', 2), 'Dificultad adaptativa': ('UF8', 2)}  # revisión manual del glosario
 glos = []
-for term, d in glos_cells:
-    alts = [a.strip() for a in re.split(r'\s[·/]\s', term)]
-    found = None
-    for u in ufs:
-        for i, s in enumerate(u['secciones']):
-            txt = re.sub('<[^>]+>', ' ', s['html'] + ' ' + s['title'])
-            for a in alts:
-                flag = 0 if len(a) <= 3 else re.I
-                if re.search(r'(?<!\w)' + re.escape(a) + r'(?!\w)', txt, flag):
-                    found = (u['uf'], max(i, 1)); break
-            if found: break
-        if found: break
-    uf, si = found or ('UF1', 1)
-    glos.append({'t': term, 'd': d, 'uf': uf, 'si': si, 'src': 'tabla'})
+for term, d_ in glos_cells:
+    alts = [x.strip() for x in re.split(r'\s[·/]\s', term)]
+    uf, si = GL.get(term) or best_any(term + ' ' + term + ' ' + d_, alts[0])
+    glos.append({'t': term, 'd': d_, 'uf': uf, 'si': si, 'src': 'tabla'})
 glos.sort(key=lambda g: norm(g['t']))
 
 # ---------- intro ----------
 nx = lambda uf, tp: [e['n'] for e in ex if e['uf'] == uf and e['tipo'] == tp]
-def rng(a): return ('%d-%d' % (min(a), max(a))) if a else '—'
+def rng(a): return ('%d' % min(a) if min(a) == max(a) else '%d-%d' % (min(a), max(a))) if a else '—'
 radar = [['Unidad', 'Pregunta de desarrollo probable', 'Ejercicios']]
 for u in ufs:
     qs = ' · '.join(r[1] for r in desa if r[0] == u['uf'])

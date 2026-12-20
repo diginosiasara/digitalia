@@ -1,0 +1,21 @@
+/* ===== v8 · contraste AA: colores de unidad legibles como texto ===== */
+[style*="color:#1E54B7" i]{color:#1E54B7!important}
+[data-mode=dark] [style*="color:#1E54B7" i]{color:#A5BBE2!important}
+[style*="color:#0E8FA6" i]{color:#0A6B7C!important}
+[data-mode=dark] [style*="color:#0E8FA6" i]{color:#86C7D2!important}
+[style*="color:#7B4FD8" i]{color:#754BCD!important}
+[data-mode=dark] [style*="color:#7B4FD8" i]{color:#C4B0ED!important}
+[style*="color:#E0762F" i]{color:#924D1F!important}
+[data-mode=dark] [style*="color:#E0762F" i]{color:#ECAD82!important}
+[style*="color:#C0392B" i]{color:#B63629!important}
+[data-mode=dark] [style*="color:#C0392B" i]{color:#E6B0AA!important}
+[style*="color:#1E8E5A" i]{color:#187248!important}
+[data-mode=dark] [style*="color:#1E8E5A" i]{color:#8EC6AC!important}
+[style*="color:#B5307A" i]{color:#AC2E74!important}
+[data-mode=dark] [style*="color:#B5307A" i]{color:#E1ACCA!important}
+[style*="color:#8A6D00" i]{color:#7C6200!important}
+[data-mode=dark] [style*="color:#8A6D00" i]{color:#CABD8C!important}
+[style*="--k:"]{--kt:color-mix(in srgb,var(--k) 62%,#000)}
+[data-mode=dark] [style*="--k:"]{--kt:color-mix(in srgb,var(--k) 48%,#fff)}
+:root:not([data-theme=hc]):not([data-theme=ay]){--muted:#475569}
+:root[data-mode=dark]:not([data-theme=hc]):not([data-theme=ay]){--muted:#AEBDD0}
