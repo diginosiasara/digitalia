@@ -12,6 +12,8 @@ Wiki web (PWA) basada en la plataforma PsicoNova, con el temario de las 8 unidad
 ## Animaciones
 El tema incluye barra de progreso de lectura, fondos animados en la portada, tarjetas con inclinación 3D y foco de luz, entrada escalonada de elementos, brillo en botones, barras de progreso animadas y transición suave entre modo claro y oscuro. Todo se desactiva con «reducir movimiento» (sistema o panel de accesibilidad).
 
+Capa temática digital: lluvia de bits en la portada, paquetes de datos que viajan por el circuito IT/OT, cursor parpadeante, barrido de escáner al cambiar de página y un motivo animado propio por unidad en el banner de la wiki (engranajes, red de nodos, ciudad, nubes, escudo, gráficas, red neuronal y órbitas de IA).
+
 ## Cómo abrirla
 Abre `index.html` en el navegador, o usa `iniciar-windows.bat`, `iniciar-linux.sh`, `iniciar-mac.command` o `iniciar-android-termux.sh` (servidor local en `http://localhost:8080`). El proyecto Android está en `android/`.
 

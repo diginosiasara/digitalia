@@ -124,3 +124,43 @@ html.tt *,html.tt *::before,html.tt *::after{transition:background-color .4s,col
 .it2 .no{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 10.5px "JetBrains Mono",monospace;background:var(--surface2);color:var(--muted)}.it2.rdd .no{background:var(--k);color:#fff}
 .it2.on{background:color-mix(in srgb,var(--k) 14%,var(--surface));box-shadow:inset 3px 0 0 var(--k)}.it2.on .no{background:var(--k);color:#fff;transform:scale(1.1)}.it2 .st{font-size:12px;color:var(--ok)}
 @media(max-width:720px){.ufbt{gap:12px}.ufpc{display:none}.ufbi{width:56px;height:56px;font-size:28px}}
+/* ===== TEMÁTICA DIGITAL · motivos animados ===== */
+@keyframes dgblink{50%{opacity:0}}@keyframes dgspin{to{transform:rotate(360deg)}}@keyframes dgspinr{to{transform:rotate(-360deg)}}
+@keyframes dgrain{from{transform:translateY(-10px)}to{transform:translateY(120vh)}}
+@keyframes dgscan{0%{transform:translateY(70px);opacity:1}100%{transform:translateY(100vh);opacity:0}}
+@keyframes uapulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.5);opacity:1}}
+@keyframes uadrift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes uascan{0%{transform:translateY(0)}100%{transform:translateY(116px)}}
+@keyframes uagrow{0%,15%{transform:scaleY(.1)}55%,100%{transform:scaleY(1)}}
+@keyframes uadraw{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}
+@keyframes uaflow{to{stroke-dashoffset:-30}}
+@keyframes uabox{from{transform:translateX(0)}to{transform:translateX(250px)}}
+@keyframes uatw{0%,100%{opacity:.15}50%{opacity:1}}
+.hero h1 span{animation:dgblink 1.1s steps(2,start) infinite}
+.v.on::before{content:"";position:fixed;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#22D3EE 30%,#FFB020 70%,transparent);box-shadow:0 0 20px 2px rgba(34,211,238,.7);animation:dgscan .85s cubic-bezier(.3,.6,.3,1) forwards;z-index:65;pointer-events:none}
+.rain{position:absolute;inset:-40px 0 0;overflow:hidden;pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(90deg,#000,transparent 62%);mask-image:linear-gradient(90deg,#000,transparent 62%)}
+.hero .rain>span{position:absolute;top:-420px;font:700 12px/1.55 "JetBrains Mono",ui-monospace,monospace;color:#0E7490;opacity:.2!important;white-space:pre;animation:dgrain var(--dur,14s) linear var(--dl,0s) infinite!important}
+[data-mode=dark] .hero .rain>span{color:#22D3EE;opacity:.24!important}
+.pkt{filter:drop-shadow(0 0 4px #FFB020)}
+.ufart{position:absolute;right:140px;top:6px;width:min(320px,30%);height:auto;color:#fff;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%)}
+.ufart svg{width:100%;height:auto;display:block;overflow:visible}
+.ufb.compact .ufart{display:none}@media(max-width:1000px){.ufart{display:none}}
+.ua-spin{animation:dgspin linear infinite}.ua-spin.rev{animation-name:dgspinr}
+.ua-flow{stroke-dasharray:6 9;animation:uaflow 1.1s linear infinite}.ua-syn{stroke-dasharray:5 8;animation:uaflow 1.4s linear infinite;animation-delay:var(--d,0s);opacity:.7;stroke-width:1.5}
+.ua-box{animation:uabox 6s linear infinite}
+.ua-n{transform-box:fill-box;transform-origin:center;animation:uapulse 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.ua-w{animation:uatw 3s ease-in-out infinite;animation-delay:var(--d,0s)}
+.ua-c{animation:uadrift var(--s,10s) ease-in-out infinite alternate}
+.ua-scan{animation:uascan 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #fff)}
+.ua-bar{transform-box:fill-box;transform-origin:bottom;animation:uagrow 4.5s ease-in-out infinite;animation-delay:var(--d,0s);fill:currentColor;fill-opacity:.45}
+.ua-line{stroke-dasharray:100;animation:uadraw 4.5s ease-in-out infinite;stroke-width:3}
+.ua-orb{animation:dgspin linear infinite}
+.wm{position:absolute;right:22px;top:6px;font-size:118px;line-height:1;opacity:.13;pointer-events:none;filter:saturate(1.4);animation:dgfloat 9s ease-in-out infinite}
+.ah{position:relative}.ah>*{position:relative}.ah>.wm{position:absolute}
+.box.examen{overflow:hidden}.box.examen::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#E0452F,transparent);opacity:0;transform:translateY(0)}
+.box.examen:hover::after{opacity:.9;animation:uascan2 1.1s ease-in-out infinite}@keyframes uascan2{from{transform:translateY(0)}to{transform:translateY(120px)}}
+.it2.on .no{animation:dgpulse 2.4s infinite}
+.art h4.h4,.art .h4{position:relative}.art h4.h4::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:46px;background:linear-gradient(90deg,var(--teal),transparent);animation:dgblink 3s ease-in-out infinite}
+.glos-t,.gl .t{transition:text-shadow .2s}
+@media(prefers-reduced-motion:reduce){.hero h1 span,.v.on::before,.hero .rain>span,.pkt,.ufart *,.wm,.box.examen::after,.art h4.h4::after{animation:none!important}.rain{display:none}.pkt{display:none}}
+[data-rm] .rain,[data-rm] .pkt{display:none}[data-rm] .v.on::before{display:none}
